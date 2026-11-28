@@ -92,29 +92,41 @@ export const media = {
   },
 };
 
-/** Gallery wall (home): a separate set so it doesn't repeat other sections. */
+/** Gallery wall (home): Illuvision screens photographed in real spaces. */
+const illu = (name) => encodeURI(`/images/illuvisonImages/WhatsApp Image 2026-11-24 at ${name}.jpeg`);
+
 export const gallery = [
-  { src: unsplash("1557858310-9052820906f7"), alt: "Curved digital billboards above a busy city junction" },
-  { src: unsplash("1764795850248-97a5e986b242"), alt: "Retail shelves with portrait digital displays between products" },
-  { src: unsplash("1542211183455-2afe6f173cdd"), alt: "Dense neon and LED advertising screens on a street at night" },
-  { src: unsplash("1740377016309-ec06ae233f7b"), alt: "Large digital screen in a shopping mall atrium" },
-  { src: unsplash("1496449903678-68ddcb189a24"), alt: "Neon sign on a brick wall" },
-  { src: unsplash("1616418625172-c607e16733ca"), alt: "Wraparound LED advertising screens on a city corner" },
-  { src: unsplash("1777458679559-fe54aa736a21"), alt: "Departure boards and information kiosks in a terminal" },
-  { src: unsplash("1632239337119-49dca97da624"), alt: "Person walking past a tall vertical LED screen" },
-  { src: unsplash("1759256374872-b6082ea0848e"), alt: "Crowded square surrounded by digital billboards" },
-  { src: unsplash("1496442226666-8d4d0e62e6e9"), alt: "Street lined with illuminated billboards at sunset" },
+  { src: illu("23.44.14 (9)"), alt: "Illuvision LED video wall on a building facade above a busy street at dusk" },
+  { src: illu("23.44.13 (8)"), alt: "Full-glass digital standee in a bright shopping mall atrium" },
+  { src: illu("23.44.13 (19)"), alt: "Couple browsing a multi-touch table display in a shopping mall" },
+  { src: illu("23.44.14"), alt: "Traveller using an airport information kiosk near the departures board" },
+  { src: illu("23.44.13 (14)"), alt: "Teacher using an interactive smart board in a classroom" },
+  { src: illu("23.44.14 (6)"), alt: "Guests using a digital coffee table in a hotel lounge" },
+  { src: illu("23.44.13 (11)"), alt: "Wall-mounted digital display on a pillar in a food court" },
+  { src: illu("23.44.13 (5)"), alt: "Floor-standing digital kiosk at the entrance of a clothing store" },
+  { src: illu("23.44.13 (16)"), alt: "Speaker at a digital podium presenting to a lecture hall" },
+  { src: illu("23.44.13 (2)"), alt: "A-frame digital standee at the entrance of a restaurant" },
 ];
+
+/** "Why Illuvision" cards (home): one image per pillar. */
+export const whyMedia = {
+  formats: { src: illu("23.44.13"), alt: "White and black Illuvision A-frame digital standees side by side" },
+  space: { src: illu("23.44.14 (6)"), alt: "Guests using a digital coffee table in a hotel lounge" },
+  quote: { src: illu("23.44.13 (20)"), alt: "Illuvision information kiosk with a touchscreen on a white pedestal" },
+  earn: { src: illu("23.44.13 (6)"), alt: "Full-glass digital standee displaying a brand advertisement" },
+};
 
 /** Scroll stories (/advertise wall of screens, /screens pixel-to-wall). */
 export const storyMedia = {
+  // Illuvision screens running a "YOUR BRAND" ad in real places (16:9 tiles;
+  // `position` keeps the on-screen ad in frame when a portrait photo is cropped)
   adWall: [
-    { src: unsplash("1575719028439-65ce8662c1cc"), alt: "Row of LED screens showing artwork behind glass" },
-    { src: unsplash("1611382177973-79fa31e065cd"), alt: "Building facade wrapped in glowing blue LED panels" },
-    { src: unsplash("1624532489407-62bdee04c5a4"), alt: "Underpass lined with colourful LED wall panels" },
-    { src: unsplash("1736374726012-8e1b5b16f36e"), alt: "Outdoor billboard screen against a blue sky" },
-    { src: unsplash("1752400748224-a2c39bd3e3a8"), alt: "Close-up of a red and white LED panel" },
-    { src: unsplash("1545164415-0fae860defbd"), alt: "Wall of glowing blue LEDs in perspective" },
+    { src: illu("23.44.14 (9)"), position: "50% 50%", alt: "Illuvision LED video wall on a building facade above a busy street" },
+    { src: illu("23.44.13 (8)"), position: "50% 38%", alt: "Digital standee showing a brand ad in a shopping mall" },
+    { src: illu("23.44.13 (11)"), position: "50% 30%", alt: "Wall-mounted display showing a brand ad in a food court" },
+    { src: illu("23.44.13 (5)"), position: "50% 40%", alt: "Floor-standing kiosk showing a brand ad at a store entrance" },
+    { src: illu("23.44.13 (2)"), position: "50% 45%", alt: "A-frame digital standee showing a brand ad outside a restaurant" },
+    { src: illu("23.44.14 (7)"), position: "50% 55%", alt: "Illuvision LED video wall displaying a brand message" },
   ],
   ledMacroBlue: { src: unsplash("1635783101962-e2d7d0a077f0"), alt: "Grid of cyan LEDs on a dark panel" },
 };
@@ -134,5 +146,8 @@ export const videos = {
   heroMobile: vid("mobvid3"), // portrait neon sign on a crane
   reelDream: vid("vid2"), // neon "Dream" creative
   reelRetro: vid("vid3"), // neon "Retro" creative
+  brand: { ...vid("brand"), webm: "/videos/brand.webm" }, // night street standee playing a "YOUR BRAND" ad
   streetKiosk: vid("vid5"), // street kiosk screen coming to life
+  adIntro: vid("video011"), // home "Put your brand on the big screen" background
+  contact: vid("video022"), // contact page "Let's talk screens" header
 };

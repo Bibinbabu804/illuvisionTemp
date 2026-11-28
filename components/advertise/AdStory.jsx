@@ -65,7 +65,7 @@ export default function AdStory() {
         <div className={styles.wall}>
           {storyMedia.adWall.map((img, i) => (
             <span key={img.src} className={styles.mini} style={{ "--i": i }}>
-              <Image src={img.src} alt="" fill sizes="220px" quality={55} className={styles.cover} />
+              <Image src={img.src} alt="" fill sizes="220px" quality={55} className={styles.cover} style={img.position ? { objectPosition: img.position } : undefined} />
             </span>
           ))}
         </div>
@@ -94,7 +94,7 @@ export default function AdStory() {
 
           {/* 4 live */}
           <div className={`${styles.layer} ${styles.live}`}>
-            <LazyVideo src={videos.reelRetro.src} poster={videos.reelRetro.poster} className={styles.cover} />
+            <LazyVideo src={videos.brand.src} webmSrc={videos.brand.webm} poster={videos.brand.poster} className={styles.cover} />
             <span className={styles.onAir}>On air</span>
           </div>
         </div>

@@ -5,7 +5,7 @@ import ParallaxImage from "@/components/motion/ParallaxImage";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Icon from "@/components/ui/Icon";
-import { media } from "@/data/media";
+import { whyMedia } from "@/data/media";
 import styles from "./WhySection.module.css";
 
 /**
@@ -18,25 +18,25 @@ const pillars = [
     icon: "layers",
     title: "One partner, every format",
     body: "Wall mount displays and A-frame, half-glass and full-glass standees from a single supplier, in sizes from 32 to 55 inch.",
-    image: media.indoorVideoWall,
+    image: whyMedia.formats,
   },
   {
     icon: "ruler",
     title: "Matched to your space",
     body: "Share the room, viewing distance and content you plan to show, and get recommendations that fit.",
-    image: media.receptionScreen,
+    image: whyMedia.space,
   },
   {
     icon: "chat",
     title: "Clear, confirmed quotes",
     body: "Every quote confirms model, specification, delivery and support before you commit. No guesswork.",
-    image: media.meetingRoom,
+    image: whyMedia.quote,
   },
   {
     icon: "spark",
     title: "A screen that can earn",
     body: "Ask about Illuvision's associated advertising network and what it could mean for your site.",
-    image: media.blueWall,
+    image: whyMedia.earn,
   },
 ];
 

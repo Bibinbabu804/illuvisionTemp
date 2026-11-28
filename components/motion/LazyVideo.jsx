@@ -11,8 +11,10 @@ import { useEffect, useRef, useState } from "react";
  *   so lazy videos never get stuck on their poster.
  * - Reduced-motion users see the poster only.
  * - `mobileSrc` swaps in a portrait cut below 768px.
+ * - `webmSrc` (optional, desktop source only) is used instead of `src` when
+ *   the browser can play WebM; `src` (MP4) stays the fallback.
  */
-export default function LazyVideo({ src, mobileSrc, poster, mobilePoster, className, eager = false, label }) {
+export default function LazyVideo({ src, webmSrc, mobileSrc, poster, mobilePoster, className, eager = false, label }) {
   const ref = useRef(null);
   const [armed, setArmed] = useState(eager);
   const [inView, setInView] = useState(eager);
@@ -25,13 +27,14 @@ export default function LazyVideo({ src, mobileSrc, poster, mobilePoster, classN
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pick = () => {
       const mobile = mq.matches && mobileSrc;
+      const webm = webmSrc && document.createElement("video").canPlayType('video/webm; codecs="vp9"') ? webmSrc : null;
       setPosterSrc(mobile && mobilePoster ? mobilePoster : poster);
-      setSource(reduce ? null : mobile ? mobileSrc : src);
+      setSource(reduce ? null : mobile ? mobileSrc : webm || src);
     };
     pick();
     mq.addEventListener("change", pick);
     return () => mq.removeEventListener("change", pick);
-  }, [src, mobileSrc, poster, mobilePoster]);
+  }, [src, webmSrc, mobileSrc, poster, mobilePoster]);
 
   // Track visibility.
   useEffect(() => {

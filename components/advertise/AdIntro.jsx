@@ -24,7 +24,7 @@ export default function AdIntro({ headingLevel = "h2", index }) {
     <section ref={ref} className={styles.section} aria-labelledby="ad-intro-title" id="advertise">
       <motion.div className={styles.stage} style={{ clipPath: clip }}>
         <motion.div className={styles.media} style={{ scale: videoScale }}>
-          <LazyVideo src={videos.streetKiosk.src} poster={videos.streetKiosk.poster} className={styles.video} />
+          <LazyVideo src={videos.adIntro.src} poster={videos.adIntro.poster} className={styles.video} />
         </motion.div>
         <span className={styles.shade} aria-hidden="true" />
 

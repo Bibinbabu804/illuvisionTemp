@@ -31,7 +31,7 @@ export default function ContactPage() {
   return (
     <>
       <MediaHero
-        video={videos.reelDream}
+        video={videos.contact}
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact", href: "/contact" }]}
         lines={["Let's talk", <><em>screens.</em></>]}
         lead="Whether you are buying one display or planning a campaign, send us a message and the Illuvision team will get back to you."
