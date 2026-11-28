@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import Logo from "./Logo";
+// logo-mob-web.png: assets/images/logoMob.png trimmed to the mark and resized to 192px tall.
+import logoMob from "@/assets/images/logo-mob-web.png";
 import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
 import { nav } from "@/data/site";
@@ -87,6 +90,7 @@ export default function Header() {
         <div className={styles.pill}>
           <Link href="/" className={styles.brand} aria-label="Illuvision home">
             <Logo className={styles.logo} preload sizes="170px" />
+            <Image src={logoMob} alt="Illuvision — Project your vision" className={styles.logoMob} sizes="48px" preload />
           </Link>
           <nav aria-label="Main" className={styles.nav}>
             <ul>

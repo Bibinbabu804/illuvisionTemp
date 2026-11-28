@@ -53,6 +53,23 @@
   width: 150px;
 }
 
+/* compact "V" mark shown instead of the wordmark on phones */
+.logoMob {
+  display: none;
+  width: auto;
+  height: 34px;
+}
+
+@media (max-width: 767px) {
+  .logo {
+    display: none;
+  }
+
+  .logoMob {
+    display: block;
+  }
+}
+
 .nav ul {
   display: flex;
   gap: 4px;
