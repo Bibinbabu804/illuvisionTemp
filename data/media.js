@@ -116,6 +116,18 @@ export const whyMedia = {
   earn: { src: illu("23.44.13 (6)"), alt: "Full-glass digital standee displaying a brand advertisement" },
 };
 
+/**
+ * /advertise "Where ads run" panels. Pre-cropped to exactly 2:3 (720x1080)
+ * from public/images/illuvisonImages, because the reeded-glass ribs map
+ * slices of the image by those proportions.
+ */
+export const placementMedia = {
+  retail: { src: "/images/placements/retail.jpg", alt: "Digital standee showing a brand ad in a shopping mall atrium" },
+  transit: { src: "/images/placements/transit.jpg", alt: "Traveller using an airport information kiosk" },
+  outdoor: { src: "/images/placements/outdoor.jpg", alt: "Illuvision LED video wall on a building above a busy street" },
+  food: { src: "/images/placements/food.jpg", alt: "Wall-mounted display showing a brand ad in a food court" },
+};
+
 /** Scroll stories (/advertise wall of screens, /screens pixel-to-wall). */
 export const storyMedia = {
   // Illuvision screens running a "YOUR BRAND" ad in real places (16:9 tiles;
@@ -148,6 +160,11 @@ export const videos = {
   reelRetro: vid("vid3"), // neon "Retro" creative
   brand: { ...vid("brand"), webm: "/videos/brand.webm" }, // night street standee playing a "YOUR BRAND" ad
   streetKiosk: vid("vid5"), // street kiosk screen coming to life
+  kioskAd: vid("vid4"), // street kiosk lights up with an ad (home "Switch it on" step); MP4 converted from assets/videos/vid4.mov
   adIntro: vid("video011"), // home "Put your brand on the big screen" background
-  contact: vid("video022"), // contact page "Let's talk screens" header
+  nightCity: vid("video022"), // night city aerial: contact page header + home "Project your vision" showreel
+  // "What we do" inline chips: portrait night-screen clips, WebM only (no MP4 supplied)
+  chipCity: { src: "/videos/mobvid2.webm", poster: "/videos/posters/mobvid2.jpg" }, // city lit with billboards
+  chipShowroom: { src: "/videos/mobvid4.webm", poster: "/videos/posters/mobvid4.jpg" }, // wall of product displays
+  chipStreetAd: { src: "/videos/mobvid1.webm", poster: "/videos/posters/mobvid1.jpg" }, // street billboard running an ad
 };

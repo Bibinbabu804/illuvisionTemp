@@ -28,12 +28,12 @@ export default function Showreel() {
       <div className={styles.sticky}>
         <motion.div className={styles.card} style={{ scale, borderRadius: radius }}>
           <LazyVideo
-            src={videos.reelRetro.src}
-            poster={videos.reelRetro.poster}
+            src={videos.nightCity.src}
+            poster={videos.nightCity.poster}
             mobileSrc={videos.heroMobile.src}
             mobilePoster={videos.heroMobile.poster}
             className={styles.video}
-            label="Showreel: neon digital screen content"
+            label="Showreel: night-time city with digital billboards"
           />
           <span className={styles.shade} aria-hidden="true" />
         </motion.div>

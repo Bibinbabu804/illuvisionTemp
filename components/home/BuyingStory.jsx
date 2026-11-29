@@ -69,7 +69,7 @@ const steps = [
     shape: { width: "90%", height: "62%", radius: 18 },
     stand: "wall",
     glow: "rgba(61, 220, 79, 0.5)",
-    media: { video: videos.reelDream },
+    media: { video: videos.kioskAd },
     cta: true,
   },
 ];

@@ -1,19 +1,21 @@
 import Link from "next/link";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Reveal from "@/components/ui/Reveal";
-import { media } from "@/data/media";
+import { placementMedia } from "@/data/media";
 import styles from "./Placements.module.css";
 
 const RIBS = 16;
 
 const placements = [
-  { title: "Retail & malls", meta: ["Indoor", "High dwell time"], image: media.retailScreens, href: "#network" },
-  { title: "Transit & airports", meta: ["Indoor", "Daily commuters"], image: media.airportAd, href: "#network" },
-  { title: "Roadside & outdoor", meta: ["Outdoor", "Large format"], image: media.cityBillboards, href: "#network" },
-  { title: "Food & hospitality", meta: ["Indoor", "At the counter"], image: media.menuBoard, href: "#network" },
+  { title: "Retail & malls", meta: ["Indoor", "High dwell time"], image: placementMedia.retail, href: "#network" },
+  { title: "Transit & airports", meta: ["Indoor", "Daily commuters"], image: placementMedia.transit, href: "#network" },
+  { title: "Roadside & outdoor", meta: ["Outdoor", "Large format"], image: placementMedia.outdoor, href: "#network" },
+  { title: "Food & hospitality", meta: ["Indoor", "At the counter"], image: placementMedia.food, href: "#network" },
 ];
 
 const bg = (src) => {
+  // local images are already cropped to 2:3 (see placementMedia)
+  if (src.startsWith("/")) return `url("${src}")`;
   const u = new URL(src);
   // exact 2:3 crop, so every rib can map its slice precisely
   u.searchParams.set("w", "720");
