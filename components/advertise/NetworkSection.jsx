@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import SectionHeader from "@/components/ui/SectionHeader";
 import NetworkStats from "./NetworkStats";
 import { useMapScreens } from "@/services/api/screens/screen.queries";
+import { useCampaignScreenTypes } from "@/services/api/planner/planner.queries";
 import { normalizeMapScreens } from "@/lib/networkScreens";
 import styles from "./NetworkSection.module.css";
 
@@ -41,7 +42,14 @@ export default function NetworkSection({ enquiryHref = "/advertise#enquiry", ind
     refetch,
   } = useMapScreens({}, { enabled: load });
 
+  // Live active Advertising Screen formats (Fixed + Mobile/Transit) from backend
+  const { data: campaignScreenTypesData } = useCampaignScreenTypes([], { enabled: load });
+
   const screens = useMemo(() => normalizeMapScreens(rawMapScreens), [rawMapScreens]);
+  const backendScreenTypes = useMemo(
+    () => (Array.isArray(campaignScreenTypesData?.types) ? campaignScreenTypesData.types : []),
+    [campaignScreenTypesData]
+  );
 
   return (
     <section className={`section ${styles.section}`} id="network" aria-labelledby="network-title" ref={ref}>
@@ -64,7 +72,11 @@ export default function NetworkSection({ enquiryHref = "/advertise#enquiry", ind
         ) : (
           <Skeleton />
         )}
-        <NetworkStats screens={screens} isLoading={!load || isLoading} />
+        <NetworkStats
+          screens={screens}
+          screenTypes={backendScreenTypes}
+          isLoading={!load || isLoading}
+        />
       </div>
     </section>
   );

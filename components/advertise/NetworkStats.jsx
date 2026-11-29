@@ -3,26 +3,36 @@
 import { useMemo } from "react";
 import CountUp from "@/components/motion/CountUp";
 import Reveal from "@/components/ui/Reveal";
-import { screenTypes } from "@/data/network";
+import { screenTypes as fallbackScreenTypes } from "@/data/network";
 import { howItWorks } from "@/data/planner";
 import { extractDynamicAreas } from "@/lib/networkScreens";
 import styles from "./NetworkStats.module.css";
 
 /**
  * Network summary figures computed dynamically from live Advertising Screen
- * assets returned by GET /api/v1/public/marketplace/screens/map.
+ * assets (GET /api/v1/public/marketplace/screens/map) and active screen formats
+ * (GET /api/v1/public/marketplace/campaign/screen-types, covering both Fixed + Mobile).
  */
-export default function NetworkStats({ screens = [], isLoading = false }) {
+export default function NetworkStats({ screens = [], screenTypes = [], isLoading = false }) {
   const stats = useMemo(() => {
     const cityCount = extractDynamicAreas(screens).length;
-    const activeTypes = new Set(screens.map((s) => s.type).filter(Boolean)).size;
+    const rawMapTypes = new Set(
+      screens
+        .map((s) => String(s.rawType || s.type || "").trim().toLowerCase())
+        .filter(Boolean)
+    ).size;
+    const formatCount =
+      (Array.isArray(screenTypes) && screenTypes.length > 0 ? screenTypes.length : 0) ||
+      rawMapTypes ||
+      fallbackScreenTypes.length;
+
     return [
       { value: screens.length, label: "Screens on the network" },
       { value: cityCount, label: "Cities covered" },
-      { value: activeTypes || screenTypes.length, label: "Screen formats" },
+      { value: formatCount, label: "Screen formats" },
       { value: howItWorks.length, label: "Steps from brief to live" },
     ];
-  }, [screens]);
+  }, [screens, screenTypes]);
 
   if (isLoading && screens.length === 0) {
     return null;

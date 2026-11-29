@@ -71,12 +71,22 @@ export default function Planner({ inPage = false, index, headingAs = "h2", lead 
   const id = useId();
   const [state, setState] = useState(initial);
   const [budgetError, setBudgetError] = useState("");
+  const [dateError, setDateError] = useState("");
   const [prunedNotice, setPrunedNotice] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const manualCurrencyRef = useRef(null);
   const savedCurrencyRef = useRef(null);
   const sectionRefs = useRef([]);
+  const startDateInputRef = useRef(null);
   const lastAdvanceRef = useRef(0);
+
+  const todayIso = useMemo(() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }, []);
 
   const selectedCityIds = useMemo(
     () =>
@@ -205,12 +215,31 @@ export default function Planner({ inPage = false, index, headingAs = "h2", lead 
     update({ budget: num });
   };
 
+  const validateStartDate = () => {
+    const val = String(state.startDate || "").trim();
+    if (!val) {
+      setDateError("Please select a preferred start date.");
+      sectionRefs.current[1]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      startDateInputRef.current?.focus({ preventScroll: true });
+      return false;
+    }
+    if (val < todayIso) {
+      setDateError("Start date must be today or a future date.");
+      sectionRefs.current[1]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      startDateInputRef.current?.focus({ preventScroll: true });
+      return false;
+    }
+    setDateError("");
+    return true;
+  };
+
   const advanceToSection = (targetIndex) => {
     const now = Date.now();
     if (now - lastAdvanceRef.current < 250) return; // Prevent rapid duplicate progression
     lastAdvanceRef.current = now;
 
     if (budgetError) return;
+    if (targetIndex >= 2 && !validateStartDate()) return;
 
     const targetEl = sectionRefs.current[targetIndex];
     if (targetEl) {
@@ -239,6 +268,7 @@ export default function Planner({ inPage = false, index, headingAs = "h2", lead 
 
   const openPlanModal = () => {
     if (budgetError) return;
+    if (!validateStartDate()) return;
     savePlanner({
       ...state,
       city_ids: selectedCityIds,
@@ -257,6 +287,7 @@ export default function Planner({ inPage = false, index, headingAs = "h2", lead 
 
   const proceed = () => {
     if (budgetError) return;
+    if (!validateStartDate()) return;
     savePlanner({
       ...state,
       city_ids: selectedCityIds,
@@ -431,14 +462,29 @@ export default function Planner({ inPage = false, index, headingAs = "h2", lead 
                 ))}
               </div>
               <div className={`field ${styles.date}`}>
-                <label htmlFor={`${id}-start`}>Preferred start date <span className="muted">(optional)</span></label>
+                <label htmlFor={`${id}-start`}>
+                  Preferred start date <span aria-hidden="true" style={{ color: "#b91c1c" }}>*</span>
+                </label>
                 <input
+                  ref={startDateInputRef}
                   id={`${id}-start`}
                   type="date"
                   className="input"
+                  required
+                  min={todayIso}
+                  aria-required="true"
+                  aria-invalid={Boolean(dateError)}
                   value={state.startDate}
-                  onChange={(e) => update({ startDate: e.target.value }, "startDate")}
+                  onChange={(e) => {
+                    setDateError("");
+                    update({ startDate: e.target.value }, "startDate");
+                  }}
                 />
+                {dateError && (
+                  <p role="alert" style={{ color: "#b91c1c", fontSize: "0.82rem", fontWeight: 500, marginTop: 6 }}>
+                    {dateError}
+                  </p>
+                )}
               </div>
               <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
                 <button type="button" className="chip" onClick={() => advanceToSection(2)}>
@@ -596,12 +642,14 @@ export default function Planner({ inPage = false, index, headingAs = "h2", lead 
                 <dt>Objective</dt>
                 <dd>{objectives.find((o) => o.id === state.objective)?.label}</dd>
               </div>
-              {state.startDate && (
-                <div>
-                  <dt>Start</dt>
-                  <dd>{new Date(`${state.startDate}T00:00`).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}</dd>
-                </div>
-              )}
+              <div>
+                <dt>Start</dt>
+                <dd>
+                  {state.startDate
+                    ? new Date(`${state.startDate}T00:00`).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })
+                    : "Select a start date"}
+                </dd>
+              </div>
             </dl>
 
             {!plannerRules && (
