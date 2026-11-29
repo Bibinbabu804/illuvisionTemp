@@ -135,14 +135,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-top: auto;
   padding-top: 20px;
+}
+
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .price {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+.priceQuote {
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.priceNote {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  line-height: 1.3;
 }
 
 .go {

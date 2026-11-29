@@ -3,10 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import BtnIcon from "@/components/ui/BtnIcon";
-import { priceLabel } from "./ProductCard";
 import { SELECT_VARIANT_EVENT } from "./PriceTable";
 import { formatINR } from "@/data/catalog";
 import { site } from "@/data/site";
+import {
+  getProductPricingSummary,
+  getVariantOptionPrice,
+  getVariantPricingState,
+  PRICING_PLAN_LABELS,
+  REQUEST_QUOTE_LABEL,
+} from "@/lib/pricing";
 import { track, trackProductView, trackWhatsAppClick, EVENTS } from "@/lib/analytics";
 import { buildWhatsAppUrl, normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { requestProductCode } from "@/services/api/products/requestCode.api";
@@ -28,6 +34,7 @@ export default function PurchasePanel({ product, categoryName }) {
   // in the picker below. Defaults to the first variant on load when available.
   const variants = product.variants || [];
   const [variantIndex, setVariantIndex] = useState(variants.length > 0 ? 0 : -1);
+  const [selectedPlan, setSelectedPlan] = useState("founding");
   const findVariant = (size, display) =>
     variants.findIndex((v) => v.size === Number(size) && v.display.toLowerCase() === String(display).toLowerCase());
 
@@ -55,18 +62,28 @@ export default function PurchasePanel({ product, categoryName }) {
 
   const variant = variants[variantIndex];
   const variantLabel = variant ? `${variant.size}″ ${variant.display}` : null;
+  const variantPriceState = variant ? getVariantPricingState(variant) : null;
+  const selectedPlanPrice = variant ? getVariantOptionPrice(variant, selectedPlan) : null;
+  const productSummary = getProductPricingSummary(product, site.features.publicPricing);
+
+  const isQuoteRequired = variant
+    ? !site.features.publicPricing || selectedPlanPrice === null
+    : !productSummary.hasFixedPrice;
+
   const shownPrice = variant
-    ? variant.founding != null
-      ? formatINR(variant.founding)
-      : "Request code"
-    : priceLabel(product);
+    ? site.features.publicPricing && selectedPlanPrice !== null
+      ? formatINR(selectedPlanPrice)
+      : REQUEST_QUOTE_LABEL
+    : productSummary.primaryLabel;
+
+  const activePlanLabel = PRICING_PLAN_LABELS[selectedPlan] || "Founding Partner";
 
   // Reset idempotency token & inline error whenever selection changes
   useEffect(() => {
     idempotencyKeyRef.current = "";
     setRequestError("");
     setGeneratedCode(null);
-  }, [product.slug, variantIndex, qty, market]);
+  }, [product.slug, variantIndex, selectedPlan, qty, market]);
 
   useEffect(() => {
     track(EVENTS.PRODUCT_VIEW, { sku: product.sku, sample: product.sample });
@@ -142,6 +159,7 @@ export default function PurchasePanel({ product, categoryName }) {
       const result = await requestProductCode({
         slug: product.slug,
         variantId: variant?.id || null,
+        pricingPlan: variant ? selectedPlan : undefined,
         quantity: qty,
         deliveryLocation: market,
         productUrl,
@@ -202,15 +220,23 @@ export default function PurchasePanel({ product, categoryName }) {
         <div>
           <span className={styles.priceLabel}>
             {variant
-              ? `${variantLabel} · Founding Partner price, before 18% GST`
-              : site.features.publicPricing && product.price != null
+              ? isQuoteRequired
+                ? `${variantLabel} · ${activePlanLabel} · Quotation required`
+                : `${variantLabel} · ${activePlanLabel} price, before 18% GST`
+              : !isQuoteRequired
                 ? "Founding Partner price, before 18% GST"
-                : "Price"}
+                : "Price · Quotation required"}
           </span>
-          <span className={styles.price}>{shownPrice}</span>
-          {variant && variant.outright != null && (
-            <span className={styles.outrightNote}>Buy Outright {formatINR(variant.outright)}</span>
-          )}
+          <span className={`${styles.price} ${isQuoteRequired ? styles.priceQuote : ""}`}>
+            {shownPrice}
+          </span>
+          {variant &&
+            selectedPlan !== "outright" &&
+            variantPriceState?.outright !== null && (
+              <span className={styles.outrightNote}>
+                Buy Outright {formatINR(variantPriceState.outright)}
+              </span>
+            )}
         </div>
         {product.stock ? (
           <span className="badge badge--green">{product.stock}</span>
@@ -238,13 +264,49 @@ export default function PurchasePanel({ product, categoryName }) {
               }
             }}
           >
-            {variants.map((v, i) => (
-              <option key={`${v.size}-${v.display}`} value={i}>
-                {v.size}″ {v.display}
-                {v.founding != null ? ` · ${formatINR(v.founding)}` : ""}
-              </option>
-            ))}
+            {variants.map((v, i) => {
+              const vState = getVariantPricingState(v);
+              const vPriceSuffix =
+                vState.founding !== null
+                  ? ` · ${formatINR(vState.founding)}`
+                  : vState.outright !== null
+                    ? ` · Outright ${formatINR(vState.outright)}`
+                    : vState.regular !== null
+                      ? ` · Regular ${formatINR(vState.regular)}`
+                      : ` · ${REQUEST_QUOTE_LABEL}`;
+              return (
+                <option key={`${v.size}-${v.display}`} value={i}>
+                  {v.size}″ {v.display}
+                  {vPriceSuffix}
+                </option>
+              );
+            })}
           </select>
+        </div>
+      )}
+
+      {site.features.publicPricing && variant && variantPriceState && (
+        <div className={styles.planPicker} role="radiogroup" aria-label="Commercial pricing option">
+          {["founding", "outright", "regular"].map((planKey) => {
+            const planPrice = getVariantOptionPrice(variant, planKey);
+            const active = selectedPlan === planKey;
+            return (
+              <button
+                key={planKey}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                data-selected={active ? "true" : "false"}
+                className={styles.planBtn}
+                onClick={() => setSelectedPlan(planKey)}
+              >
+                <span className={styles.planName}>{PRICING_PLAN_LABELS[planKey]}</span>
+                <span className={`${styles.planPrice} ${planPrice === null ? styles.planPriceQuote : ""}`}>
+                  {planPrice !== null ? formatINR(planPrice) : REQUEST_QUOTE_LABEL}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -318,7 +380,13 @@ export default function PurchasePanel({ product, categoryName }) {
         onClick={() => handleRequestCode("product-panel")}
       >
         <BtnIcon name="arrow" />
-        <span>{isRequesting ? "Generating code…" : "Request Code"}</span>
+        <span>
+          {isRequesting
+            ? "Generating code…"
+            : isQuoteRequired
+              ? REQUEST_QUOTE_LABEL
+              : "Request Code"}
+        </span>
       </button>
 
       <ul className={styles.assure}>
@@ -338,7 +406,7 @@ export default function PurchasePanel({ product, categoryName }) {
           disabled={isRequesting}
           onClick={() => handleRequestCode("sticky-cta")}
         >
-          {isRequesting ? "Generating…" : "Request Code"}
+          {isRequesting ? "Generating…" : isQuoteRequired ? REQUEST_QUOTE_LABEL : "Request Code"}
         </button>
       </div>
     </div>

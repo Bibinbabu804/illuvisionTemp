@@ -3,21 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
-import { formatINR } from "@/data/catalog";
 import { site } from "@/data/site";
+import { getProductPricingSummary } from "@/lib/pricing";
 import { track, EVENTS } from "@/lib/analytics";
 import styles from "./ProductCard.module.css";
 
 export function priceLabel(product) {
-  if (site.features.publicPricing && product.price != null) {
-    // products with several sizes show their lowest Founding Partner price
-    return `${product.variants?.length > 1 ? "From " : ""}${formatINR(product.price)}`;
-  }
-  return "Request quote";
+  return getProductPricingSummary(product, site.features.publicPricing).primaryLabel;
 }
 
 export default function ProductCard({ product, section = "listing", priority = false, tall = false }) {
   const categoryName = product.category_name || product.category || null;
+  const pricingSummary = getProductPricingSummary(product, site.features.publicPricing);
   const primary = product.images?.[0] || { src: `/images/products/${product.slug}.webp`, alt: product.name, pos: "50% 50%" };
   const secondary = product.images?.[1] || null;
   const useCasesList = Array.isArray(product.useCases) ? product.useCases : (Array.isArray(product.ideal_for) ? product.ideal_for : ["Shops", "Clinics"]);
@@ -100,7 +97,16 @@ export default function ProductCard({ product, section = "listing", priority = f
         </dl>
 
         <div className={styles.foot}>
-          <span className={styles.price}>{priceLabel(product)}</span>
+          <div className={styles.priceBlock}>
+            <span
+              className={`${styles.price} ${!pricingSummary.hasFixedPrice ? styles.priceQuote : ""}`}
+            >
+              {pricingSummary.primaryLabel}
+            </span>
+            {pricingSummary.secondaryNote && (
+              <span className={styles.priceNote}>{pricingSummary.secondaryNote}</span>
+            )}
+          </div>
           <span className={styles.go} aria-hidden="true">
             <Icon name="arrow" size={18} />
           </span>

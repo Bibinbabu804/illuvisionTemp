@@ -5,6 +5,7 @@ import Icon from "@/components/ui/Icon";
 import BtnIcon from "@/components/ui/BtnIcon";
 import { displayOptions, formatINR } from "@/data/catalog";
 import { site } from "@/data/site";
+import { getVariantPricingState, REQUEST_QUOTE_LABEL, PRICING_PLAN_LABELS } from "@/lib/pricing";
 import { track, EVENTS } from "@/lib/analytics";
 import { buildWhatsAppUrl, normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { requestProductCode } from "@/services/api/products/requestCode.api";
@@ -50,8 +51,10 @@ export default function PriceTable({ variants, caption, productSlug, productName
 
   const getSelectedPlan = (rowIndex, v) => {
     if (selectedPlans[rowIndex]) return selectedPlans[rowIndex];
-    if (v.founding != null) return "founding";
-    return "outright";
+    const state = getVariantPricingState(v);
+    if (state.founding !== null) return "founding";
+    if (state.outright !== null) return "outright";
+    return "founding";
   };
 
   const selectPlan = (rowIndex, plan) => {
@@ -170,7 +173,10 @@ export default function PriceTable({ variants, caption, productSlug, productName
             const isOpen = open === i;
             const panelId = `${id}-p-${i}`;
             const label = `${v.size}″ ${v.display}`;
+            const priceState = getVariantPricingState(v);
             const selectedPlan = getSelectedPlan(i, v);
+            const selectedPlanPrice =
+              selectedPlan === "outright" ? priceState.outright : priceState.founding;
             const isBusy = requestingRow === i;
             const errorMsg = rowError[i];
             const generated = rowResult[i];
@@ -190,13 +196,25 @@ export default function PriceTable({ variants, caption, productSlug, productName
                   </td>
                   <td className={styles.regular}>
                     <span className="visually-hidden">Regular price </span>
-                    {v.regular != null ? <s>{formatINR(v.regular)}</s> : <span>—</span>}
+                    {priceState.regular !== null ? (
+                      <s>{formatINR(priceState.regular)}</s>
+                    ) : (
+                      <span className={styles.quoteCell}>{REQUEST_QUOTE_LABEL}</span>
+                    )}
                   </td>
                   <td className={styles.founding}>
-                    {v.founding != null ? formatINR(v.founding) : "Unavailable"}
+                    {priceState.founding !== null ? (
+                      formatINR(priceState.founding)
+                    ) : (
+                      <span className={styles.quoteCell}>{REQUEST_QUOTE_LABEL}</span>
+                    )}
                   </td>
                   <td className={styles.outright}>
-                    {v.outright != null ? formatINR(v.outright) : "—"}
+                    {priceState.outright !== null ? (
+                      formatINR(priceState.outright)
+                    ) : (
+                      <span className={styles.quoteCell}>{REQUEST_QUOTE_LABEL}</span>
+                    )}
                   </td>
                   {expandable && (
                     <td className={styles.toggleCol}>
@@ -227,11 +245,13 @@ export default function PriceTable({ variants, caption, productSlug, productName
                               <p className={styles.detailTitle}>
                                 {label} {productName}
                               </p>
-                              {v.regular != null && v.founding != null && v.regular > v.founding && (
-                                <p className={styles.save}>
-                                  Save {formatINR(v.regular - v.founding)} as a Founding Partner
-                                </p>
-                              )}
+                              {priceState.regular !== null &&
+                                priceState.founding !== null &&
+                                priceState.regular > priceState.founding && (
+                                  <p className={styles.save}>
+                                    Save {formatINR(priceState.regular - priceState.founding)} as a Founding Partner
+                                  </p>
+                                )}
                             </div>
 
                             <div className={styles.options} role="radiogroup" aria-label={`Choose price plan for ${label}`}>
@@ -240,7 +260,6 @@ export default function PriceTable({ variants, caption, productSlug, productName
                                 role="radio"
                                 aria-checked={selectedPlan === "founding"}
                                 data-selected={selectedPlan === "founding" ? "true" : "false"}
-                                disabled={v.founding == null}
                                 className={styles.option}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -251,7 +270,9 @@ export default function PriceTable({ variants, caption, productSlug, productName
                                   <span className={styles.optionName}>Founding Partner</span>
                                   <span className={styles.optionRadio} aria-hidden="true" />
                                 </span>
-                                <strong>{v.founding != null ? formatINR(v.founding) : "Unavailable"}</strong>
+                                <strong className={priceState.founding === null ? styles.optionQuote : undefined}>
+                                  {priceState.founding !== null ? formatINR(priceState.founding) : REQUEST_QUOTE_LABEL}
+                                </strong>
                                 <ul>
                                   {founding.map((t) => (
                                     <li key={t}><Icon name="check" size={14} /> {t}</li>
@@ -264,7 +285,6 @@ export default function PriceTable({ variants, caption, productSlug, productName
                                 role="radio"
                                 aria-checked={selectedPlan === "outright"}
                                 data-selected={selectedPlan === "outright" ? "true" : "false"}
-                                disabled={v.outright == null}
                                 className={styles.option}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -275,7 +295,9 @@ export default function PriceTable({ variants, caption, productSlug, productName
                                   <span className={styles.optionName}>Buy Outright</span>
                                   <span className={styles.optionRadio} aria-hidden="true" />
                                 </span>
-                                <strong>{v.outright != null ? formatINR(v.outright) : "Request quote"}</strong>
+                                <strong className={priceState.outright === null ? styles.optionQuote : undefined}>
+                                  {priceState.outright !== null ? formatINR(priceState.outright) : REQUEST_QUOTE_LABEL}
+                                </strong>
                                 <ul>
                                   {outright.map((t) => (
                                     <li key={t}><Icon name="check" size={14} /> {t}</li>
@@ -325,7 +347,10 @@ export default function PriceTable({ variants, caption, productSlug, productName
                                 <span>{isBusy ? "Generating…" : "Request Quote"}</span>
                               </button>
                               <span className={styles.gst}>
-                                Selected: <strong>{selectedPlan === "outright" ? "Buy Outright" : "Founding Partner"}</strong> · Prices before GST. 18% GST will be added.
+                                Selected: <strong>{PRICING_PLAN_LABELS[selectedPlan] || "Founding Partner"}</strong>
+                                {selectedPlanPrice !== null
+                                  ? " · Prices before GST. 18% GST will be added."
+                                  : " · Quotation required."}
                               </span>
                             </div>
                           </div>

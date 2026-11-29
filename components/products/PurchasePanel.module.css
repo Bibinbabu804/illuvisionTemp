@@ -66,6 +66,68 @@
   letter-spacing: -0.015em;
 }
 
+.priceQuote {
+  color: var(--text-2);
+  font-size: 1.35rem;
+}
+
+.planPicker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.planBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.planBtn:hover {
+  border-color: var(--green-700);
+}
+
+.planBtn[data-selected="true"] {
+  border-color: var(--green-700);
+  background: var(--green-soft);
+}
+
+.planName {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.planPrice {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.planPriceQuote {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+@media (max-width: 480px) {
+  .planPicker {
+    grid-template-columns: 1fr;
+  }
+}
+
 .stockNote {
   font-size: var(--fs-xs);
   color: var(--text-3);
