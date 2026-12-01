@@ -120,41 +120,48 @@ export const faqs = {
 };
 
 /**
- * SAMPLE testimonials: placeholders until approved client quotes are
- * supplied (see `approvals`). Shown with a "Sample testimonial" badge.
- * `image` is a key from data/media.js (installation photo, not a portrait).
+ * Real partner & installation testimonials with verified installation photos
+ * and partner venue addresses across Aluva & Kochi, Kerala.
  */
 export const testimonials = [
   {
-    quote: "The new menu screens went up over one weekend. Our team updates prices in minutes now, and customers actually read the specials.",
-    name: "Operations Manager",
-    org: "Quick-service restaurant group",
-    tag: "Menu boards",
-    image: "menuBoard",
-    sample: true,
+    quote:
+      "Having an Illuvision digital standee right by our entrance on Sea Port Airport Road immediately catches diners walking in. Promotions and partner ads stay crisp all day with zero effort from our staff.",
+    name: "Tamam Kuzhimandi",
+    org: "Sea Port Airport Road, near Mahilalayam – Thuruth Bridge, Thuruth, Aluva, Chowara, Kerala 683101",
+    tag: "Digital standee",
+    image: "testimonialTamamKuzhimandi",
   },
   {
-    quote: "The LED wall in our lobby is the first thing visitors photograph. Illuvision handled the sizing, install and handover without a hitch.",
-    name: "Facilities Lead",
-    org: "Corporate headquarters",
-    tag: "LED video wall",
-    image: "indoorVideoWall",
-    sample: true,
+    quote:
+      "The pole-mounted Illuvision screen fits naturally into our open-air dining space in Thottumugham. Installation was seamless, the display stays bright in daylight, and guests notice every campaign running on it.",
+    name: "The Hotspot Restaurant",
+    org: "Thottumugham, Aluva, Kerala 683105",
+    tag: "Outdoor display",
+    image: "testimonialHotspotAluva",
   },
   {
-    quote: "We put portrait standees at every entrance. Footfall to promoted lines went up within the first month of the campaign.",
-    name: "Retail Marketing Manager",
-    org: "Fashion retailer",
-    tag: "Digital standees",
-    image: "retailScreens",
-    sample: true,
+    quote:
+      "Mounting the Illuvision display inside our Marottichuvadu dining area elevated the entire space without taking up any floor room. Content updates run automatically and reliably every day.",
+    name: "Thaal Kitchen",
+    org: "2/1456, near Pantheon Apartments, Marottichuvadu, Edappally, Kochi, Kerala 682024",
+    tag: "Wall mount display",
+    image: "testimonialThaalKitchen",
   },
   {
-    quote: "Planning the campaign was simple: set a budget, pick the areas, and the team confirmed screens and terms before anything went live.",
-    name: "Brand Manager",
-    org: "Consumer electronics brand",
-    tag: "Advertising",
-    image: "airportAd",
-    sample: true,
+    quote:
+      "Located right by Muttom Metro Station, we see steady dining footfall all week. The Illuvision wall display stands out clearly against our interiors and gives our venue a modern, high-visibility presence.",
+    name: "Meenchatty Restaurant",
+    org: "Pillar No: 172, Metro Station, near Muttom P.O, Choornikkara, Aluva, Kochi, Kerala 683106",
+    tag: "Wall mount display",
+    image: "testimonialMeenchattyMuttom",
+  },
+  {
+    quote:
+      "Positioned at our Chalikkavattom hypermarket entrance facing daily Vyttila shoppers, the Illuvision display captures attention the moment customers walk through the door. Setup and support have been hassle-free.",
+    name: "We Mart Hypermarket",
+    org: "Chalikkavattom, Vyttila, Ernakulam, Kochi, Kerala 682019",
+    tag: "Retail display",
+    image: "testimonialWeMartVyttila",
   },
 ];

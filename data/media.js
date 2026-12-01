@@ -90,6 +90,26 @@ export const media = {
     src: unsplash("1762417582191-e69cd1cb0609"),
     alt: "Bright digital billboards on buildings at night",
   },
+  testimonialTamamKuzhimandi: {
+    src: "/images/testimonials/tamam-kuzhimandi-aluva.webp",
+    alt: "Illuvision floor-standing digital standee installed at Tamam Kuzhimandi, Sea Port Airport Road, Aluva",
+  },
+  testimonialHotspotAluva: {
+    src: "/images/testimonials/hotspot-restaurant-aluva.webp",
+    alt: "Illuvision pole-mounted digital display installed at The Hotspot Restaurant, Thottumugham, Aluva",
+  },
+  testimonialThaalKitchen: {
+    src: "/images/testimonials/thaal-kitchen-edappally.webp",
+    alt: "Illuvision wall-mounted digital display installed at Thaal Kitchen, Marottichuvadu, Edappally, Kochi",
+  },
+  testimonialMeenchattyMuttom: {
+    src: "/images/testimonials/meenchatty-restaurant-muttom.webp",
+    alt: "Illuvision wall-mounted digital display installed at Meenchatty Restaurant, near Muttom Metro Station, Aluva, Kochi",
+  },
+  testimonialWeMartVyttila: {
+    src: "/images/testimonials/we-mart-hypermarket-vyttila.webp",
+    alt: "Illuvision pole-mounted retail digital display installed at We Mart Hypermarket, Chalikkavattom, Vyttila, Kochi",
+  },
 };
 
 /** Gallery wall (home): Illuvision screens photographed in real spaces. */

@@ -35,7 +35,11 @@ const ENCLOSURE_PARTS = {
 
 const cm = (n) => `calc(var(--cm) * ${n.toFixed(2)})`;
 
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const nearestSize = (sizes, target) => {
+  if (!Array.isArray(sizes) || sizes.length === 0) return target;
+  if (sizes.includes(target)) return target;
+  return sizes.reduce((best, s) => (Math.abs(s - target) < Math.abs(best - target) ? s : best), sizes[0]);
+};
 
 export default function SizeVisualizer({ index, config }) {
   const normalized = useMemo(() => normalizeVisualizerConfig(config), [config]);
@@ -44,7 +48,9 @@ export default function SizeVisualizer({ index, config }) {
   const initialFormat = formats.find((f) => f.id === normalized.defaultFormatId) || formats[0] || null;
 
   const [formatId, setFormatId] = useState(initialFormat?.id ?? "");
-  const [inches, setInches] = useState(normalized.defaultSizeInches ?? initialFormat?.sizes?.[0] ?? 43);
+  const [inches, setInches] = useState(
+    nearestSize(initialFormat?.sizes, normalized.defaultSizeInches ?? initialFormat?.sizes?.[0] ?? 43)
+  );
   const [portrait, setPortrait] = useState(
     initialFormat ? initialFormat.defaultOrientation === "portrait" : false
   );
@@ -58,9 +64,7 @@ export default function SizeVisualizer({ index, config }) {
   const enclosure = format.enclosureType;
   const isWall = enclosure === "wall-mount";
   const upright = portrait;
-  const minIn = format.sizes[0];
-  const maxIn = format.sizes[format.sizes.length - 1];
-  const safeInches = clamp(inches, minIn, maxIn);
+  const safeInches = nearestSize(format.sizes, inches);
 
   // 16:9 screen geometry from the diagonal
   const diagCm = safeInches * 2.54;
@@ -88,16 +92,10 @@ export default function SizeVisualizer({ index, config }) {
     const f = formats.find((x) => x.id === id);
     if (!f) return;
     setFormatId(id);
-    const [lo, hi] = [f.sizes[0], f.sizes[f.sizes.length - 1]];
-    setInches((cur) => clamp(cur, lo, hi));
+    setInches((cur) => nearestSize(f.sizes, cur));
     setPortrait(f.defaultOrientation === "portrait");
     track(EVENTS.PLANNER_CHANGE, { section: "size-visualiser", format: id });
   };
-
-  // Guard against division by zero when a format has only a single commercial size
-  const hasRange = maxIn > minIn;
-  const pct = hasRange ? ((safeInches - minIn) / (maxIn - minIn)) * 100 : 100;
-  const offered = format.sizes.includes(safeInches);
 
   return (
     <section
@@ -164,67 +162,63 @@ export default function SizeVisualizer({ index, config }) {
               </div>
             </div>
 
-            <span className={styles.sliderLabel}>Format</span>
-            <div className="chip-group" role="group" aria-label="Format">
-              {formats.map((f) => (
-                <button key={f.id} type="button" className="chip" aria-pressed={format.id === f.id} onClick={() => chooseFormat(f.id)}>
-                  {f.label}
-                </button>
-              ))}
-            </div>
-            <p className={styles.formatNote}>
-              {`${format.sizes.join(" / ")} inch.${format.note ? ` ${format.note}` : ""}`}
-            </p>
-
-            <label className={styles.sliderLabel} htmlFor="size-range">Screen size</label>
-            {hasRange && (
-              <input
-                id="size-range"
-                type="range"
-                min={minIn}
-                max={maxIn}
-                step="1"
-                value={safeInches}
-                onChange={(e) => setInches(Number(e.target.value))}
-                onPointerUp={() => track(EVENTS.PLANNER_CHANGE, { section: "size-visualiser", format: format.id, inches: safeInches })}
-                aria-valuetext={`${safeInches} inch`}
-                className={styles.range}
-                style={{ "--p": `${pct}%` }}
-              />
-            )}
-            <div className="chip-group" role="group" aria-label="Screen size">
-              {format.sizes.map((s) => (
-                <button key={s} type="button" className="chip" aria-pressed={safeInches === s} onClick={() => setInches(s)}>
-                  {s}&Prime;
-                </button>
-              ))}
-            </div>
-
-            {!offered && (
+            <div className={styles.controlGroup}>
+              <span className={styles.sliderLabel}>Format</span>
+              <div className="chip-group" role="group" aria-label="Format">
+                {formats.map((f) => (
+                  <button key={f.id} type="button" className="chip" aria-pressed={format.id === f.id} onClick={() => chooseFormat(f.id)}>
+                    {f.label}
+                  </button>
+                ))}
+              </div>
               <p className={styles.formatNote}>
-                {safeInches}&Prime; is shown for comparison. The {format.label.toLowerCase()} comes in {format.sizes.join(", ")} inch.
+                {`${format.sizes.join(" / ")} inch.${format.note ? ` ${format.note}` : ""}`}
               </p>
-            )}
-
-            <span className={styles.sliderLabel}>Orientation</span>
-            <div className="chip-group" role="group" aria-label="Orientation">
-              <button type="button" className="chip" aria-pressed={!portrait} onClick={() => setPortrait(false)}>Landscape</button>
-              <button type="button" className="chip" aria-pressed={portrait} onClick={() => setPortrait(true)}>Portrait</button>
             </div>
 
-            <Button
-              href={format.productUrl}
-              variant="accent"
-              icon="screen"
-              event={EVENTS.SHOP_CTA}
-              eventProps={{ section: "size-visualiser", format: format.id, inches: safeInches }}
-            >
-              {`See ${format.label.toLowerCase()} prices`}
-            </Button>
-            <p className={styles.note}>
-              *General rule of thumb (about 1–1.5× the diagonal for 4K). The person and screens are to scale;
-              stands and panels use typical proportions, and exact dimensions are confirmed in your quote.
-            </p>
+            <div className={styles.controlGroup}>
+              <span className={styles.sliderLabel}>Screen size</span>
+              <div className="chip-group" role="group" aria-label="Screen size">
+                {format.sizes.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className="chip"
+                    aria-pressed={safeInches === s}
+                    onClick={() => {
+                      setInches(s);
+                      track(EVENTS.PLANNER_CHANGE, { section: "size-visualiser", format: format.id, inches: s });
+                    }}
+                  >
+                    {s}&Prime;
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.controlGroup}>
+              <span className={styles.sliderLabel}>Orientation</span>
+              <div className="chip-group" role="group" aria-label="Orientation">
+                <button type="button" className="chip" aria-pressed={!portrait} onClick={() => setPortrait(false)}>Landscape</button>
+                <button type="button" className="chip" aria-pressed={portrait} onClick={() => setPortrait(true)}>Portrait</button>
+              </div>
+            </div>
+
+            <div className={styles.ctaWrap}>
+              <Button
+                href={format.productUrl}
+                variant="accent"
+                icon="screen"
+                event={EVENTS.SHOP_CTA}
+                eventProps={{ section: "size-visualiser", format: format.id, inches: safeInches }}
+              >
+                {`See ${format.label.toLowerCase()} prices`}
+              </Button>
+              <p className={styles.note}>
+                *General rule of thumb (about 1–1.5× the diagonal for 4K). The person and screens are to scale;
+                stands and panels use typical proportions, and exact dimensions are confirmed in your quote.
+              </p>
+            </div>
           </div>
         </div>
       </div>
