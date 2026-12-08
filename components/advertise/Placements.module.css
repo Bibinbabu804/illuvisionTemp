@@ -153,7 +153,11 @@
 
 @media (max-width: 479px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > li {
+    min-width: 0;
   }
 
   .panel {
