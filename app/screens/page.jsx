@@ -13,6 +13,7 @@ import ScreenStory from "@/components/products/ScreenStory";
 import { faqs } from "@/data/site";
 import { getPublicProductCategories, getFoundingPartnerPrices, getVisualizerConfiguration } from "@/services/server/marketplace";
 import { pageMetadata, JsonLd, foundingPartnerPriceListSchema } from "@/lib/seo";
+import styles from "./page.module.css";
 
 export const revalidate = 300; // Next.js ISR: revalidate product listing & pricing every 5 minutes
 
@@ -43,7 +44,11 @@ export default async function ScreensPage() {
       <Breadcrumbs visible={false} items={[{ label: "Home", href: "/" }, { label: "Screens", href: "/screens" }]} />
       <section className="section section--lead" id="browse" aria-labelledby="screens-title">
         <div className="container">
-          <h1 id="screens-title" className="visually-hidden">Illuvision digital displays and standees</h1>
+          <header className={styles.intro}>
+            <p className="eyebrow">Explore our range</p>
+            <h1 id="screens-title">Find the right screen for your space</h1>
+            <p className={styles.introLead}>Browse digital displays and standees by category, compare sizes, and open a product to see its details.</p>
+          </header>
           <Suspense fallback={null}>
             <ProductBrowser initialCategories={categories} />
           </Suspense>

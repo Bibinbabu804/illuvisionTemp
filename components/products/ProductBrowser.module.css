@@ -104,6 +104,7 @@
 }
 
 .item {
+  min-width: 0;
   transform-origin: 50% 100%;
 }
 
@@ -153,7 +154,8 @@
   }
 
   .grid {
-    grid-template-columns: 1fr;
+    /* Keep long product text from forcing the mobile track wider than the viewport. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 }

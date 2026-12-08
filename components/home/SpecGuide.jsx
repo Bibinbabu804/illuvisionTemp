@@ -11,7 +11,7 @@ const explain = {
   resolution: { icon: "grid", text: "Pixel count or pixel pitch. Closer viewers need finer detail." },
   panel: { icon: "screen", text: "LCD, LED or another technology, which affects image, power and lifespan." },
   brightness: { icon: "sun", text: "Measured in nits. Sunlit and outdoor spaces need much more." },
-  orientation: { icon: "rotate", text: "Landscape, portrait or both, depending on how it is mounted." },
+  orientation: { icon: "rotate", text: "Wall-mounted displays use landscape orientation; A-frame and glass standees use portrait." },
   connectivity: { icon: "plug", text: "Inputs and network options for playing your content." },
   installation: { icon: "wrench", text: "Wall, ceiling, floor stand or structural mounting needs." },
   operation: { icon: "clock", text: "Whether the screen is rated for extended daily operation." },

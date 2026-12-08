@@ -51,9 +51,6 @@ export default function SizeVisualizer({ index, config }) {
   const [inches, setInches] = useState(
     nearestSize(initialFormat?.sizes, normalized.defaultSizeInches ?? initialFormat?.sizes?.[0] ?? 43)
   );
-  const [portrait, setPortrait] = useState(
-    initialFormat ? initialFormat.defaultOrientation === "portrait" : false
-  );
 
   // Explicit empty configuration from backend -> hide cleanly without showing stale fallback
   if (formats.length === 0) {
@@ -63,7 +60,9 @@ export default function SizeVisualizer({ index, config }) {
   const format = formats.find((f) => f.id === formatId) || formats[0];
   const enclosure = format.enclosureType;
   const isWall = enclosure === "wall-mount";
-  const upright = portrait;
+  // Standees are portrait only; landscape is available only on wall mounts.
+  const upright = !isWall;
+  const orientationLabel = isWall ? "Landscape" : "Portrait";
   const safeInches = nearestSize(format.sizes, inches);
 
   // 16:9 screen geometry from the diagonal
@@ -93,7 +92,6 @@ export default function SizeVisualizer({ index, config }) {
     if (!f) return;
     setFormatId(id);
     setInches((cur) => nearestSize(f.sizes, cur));
-    setPortrait(f.defaultOrientation === "portrait");
     track(EVENTS.PLANNER_CHANGE, { section: "size-visualiser", format: id });
   };
 
@@ -198,9 +196,8 @@ export default function SizeVisualizer({ index, config }) {
 
             <div className={styles.controlGroup}>
               <span className={styles.sliderLabel}>Orientation</span>
-              <div className="chip-group" role="group" aria-label="Orientation">
-                <button type="button" className="chip" aria-pressed={!portrait} onClick={() => setPortrait(false)}>Landscape</button>
-                <button type="button" className="chip" aria-pressed={portrait} onClick={() => setPortrait(true)}>Portrait</button>
+              <div className="chip-group" aria-label={`Orientation: ${orientationLabel}`}>
+                <span className={`chip ${styles.orientationValue}`}>{orientationLabel}</span>
               </div>
             </div>
 
