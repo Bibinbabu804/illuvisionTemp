@@ -22,11 +22,11 @@ const questions = [
     ],
   },
   {
-    id: "move",
-    q: "Will you move it during the day?",
+    id: "flexibility",
+    q: "How flexible should the setup be?",
     options: [
-      { id: "yes", label: "Yes, it folds away", hint: "Put out in the morning, in at closing", icon: "rotate" },
-      { id: "no", label: "No, it stays put", hint: "A fixed spot in the space", icon: "pin" },
+      { id: "portable", label: "Easy to reposition", hint: "Foldable or movable as layouts and offers change", icon: "rotate" },
+      { id: "fixed", label: "Permanent fixture", hint: "Installed cleanly in one dedicated spot", icon: "pin" },
     ],
   },
   {
@@ -41,12 +41,12 @@ const questions = [
 ];
 
 /** Simple, transparent rules based on the formats and sizes in the brochure. */
-function recommend({ where, move, size }) {
+function recommend({ where, flexibility, size }) {
   if (where === "wall") return { main: "wall-mount", alt: "half-glass-standee", why: "A wall mount display saves floor space, and comes in 32, 43 and 55 inch." };
-  if (move === "yes" && size !== "large") return { main: "a-frame-standee", alt: "half-glass-standee", why: "The A-frame standee folds away, which makes it perfect for entrances." };
-  if (move === "yes") return { main: "half-glass-standee", alt: "a-frame-standee", why: "The A-frame comes in 32 and 43 inch. For 50 or 55 inch, a half-glass standee is the closest fit." };
+  if (flexibility === "portable" && size !== "large") return { main: "a-frame-standee", alt: "half-glass-standee", why: "The A-frame standee folds away easily, making it ideal when you want a flexible setup." };
+  if (flexibility === "portable") return { main: "half-glass-standee", alt: "a-frame-standee", why: "The A-frame comes in 32 and 43 inch. For 50 or 55 inch, a half-glass standee is the closest fit." };
   if (where === "entrance") return { main: "full-glass-standee", alt: "half-glass-standee", why: "A premium full-height glass front makes a strong first impression at the door." };
-  return { main: "half-glass-standee", alt: "full-glass-standee", why: "A sleek standee with a solid lower panel sits well on a busy shop floor." };
+  return { main: "half-glass-standee", alt: "full-glass-standee", why: "A sleek standee with a solid lower panel sits well in a dedicated spot on a busy shop floor." };
 }
 
 const ease = [0.16, 1, 0.3, 1];
